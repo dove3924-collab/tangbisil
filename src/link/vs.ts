@@ -1,6 +1,6 @@
 import type { Level } from './logic'
 
-export interface LkvPuzzle { n: number; ends: [number, number][] }
+export interface LkvPuzzle { n: number; ends: [number, number][]; blocks?: number[]; bridges?: number[] }
 export interface LkvState {
   roundNo: number
   phase: 'play' | 'result'

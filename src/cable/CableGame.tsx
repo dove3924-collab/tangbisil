@@ -11,7 +11,7 @@ const FILE_NAME = '본사_3층_네트워크_구성도.vsdx'
 const KEY = 'wollu.cable'
 const TITLES = ['본사 3층 네트워크 구성도', '신사옥 4층 랜 배선도', '회의실 무선 AP 연결안', '재택 VPN 우회 경로 (안)', '전산실 랙 재배선 계획']
 
-interface Game { b: Board; elapsed: number; no: number }
+interface Game { b: Board; elapsed: number; no: number; /** 정답 보기를 눌렀음 (기록 안 함) */ revealed?: boolean; /** 정답 보기 직전 내 칸 모양 */ mine?: number[] }
 interface Saved { level: Level; games: Partial<Record<Level, Game>>; solved: Partial<Record<Level, number>>; best: Partial<Record<Level, number>> }
 const defaults: Saved = { level: 'easy', games: {}, solved: {}, best: {} }
 
@@ -54,13 +54,15 @@ export default function CableGame() {
   const b = game?.b ?? null
   const [done, setDone] = useState<number | null>(null)
   const [help, setHelp] = useState(false)
+  const [askReveal, setAskReveal] = useState(false)
+  const revealed = !!game?.revealed
   const [spins, setSpins] = useState<Record<number, { n: number; dir: 'cw' | 'ccw' }>>({})
   const cs = useCellSize(b?.w ?? 7, b?.h ?? 6)
 
   useEffect(() => { if (!game) setSaved((s) => ({ ...s, games: { ...s.games, [level]: { b: generate(level), elapsed: 0, no: 1 } } })) }, [game, level])
   useEffect(() => { saveJSON(KEY, saved) }, [saved])
 
-  const { elapsed, setElapsed } = useStopwatch(!!b && done === null)
+  const { elapsed, setElapsed } = useStopwatch(!!b && done === null && !revealed)
   const elapsedRef = useRef(0)
   elapsedRef.current = elapsed
   useEffect(() => { setElapsed(game?.elapsed ?? 0); setDone(null); setSpins({}) }, [level, game?.no]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -74,17 +76,17 @@ export default function CableGame() {
   const newBoard = (lv: Level = level) => setSaved((s) => ({ ...s, level: lv, games: { ...s.games, [lv]: { b: generate(lv), elapsed: 0, no: (s.games[lv]?.no ?? 0) + 1 } } }))
 
   const turn = (i: number, dir: 'cw' | 'ccw') => {
-    if (!b || done !== null || b.locked[i]) return
+    if (!b || done !== null || revealed || b.locked[i]) return
     setBoard((x) => ({ ...x, turns: x.turns + 1, cells: x.cells.map((m, k) => (k === i ? (dir === 'cw' ? rotCW(m) : rotCCW(m)) : m)) }))
     setSpins((s) => ({ ...s, [i]: { n: (s[i]?.n ?? 0) + 1, dir } }))
   }
-  const toggleLock = (i: number) => { if (b && done === null) setBoard((x) => ({ ...x, locked: x.locked.map((l, k) => (k === i ? !l : l)) })) }
-  const keys = useCableKeys({ w: b?.w ?? 1, h: b?.h ?? 1, server: b?.server ?? 0, resetKey: `${level}.${game?.no}`, enabled: !!b && done === null, turn, lock: toggleLock })
+  const toggleLock = (i: number) => { if (b && done === null && !revealed) setBoard((x) => ({ ...x, locked: x.locked.map((l, k) => (k === i ? !l : l)) })) }
+  const keys = useCableKeys({ w: b?.w ?? 1, h: b?.h ?? 1, server: b?.server ?? 0, resetKey: `${level}.${game?.no}`, enabled: !!b && done === null && !revealed, turn, lock: toggleLock })
   const unlockAll = () => setBoard((x) => ({ ...x, locked: x.locked.map(() => false) }))
 
   // 완료 → 2초 뒤 새 구성도
   useEffect(() => {
-    if (!b || done !== null || !solved(b)) return
+    if (!b || done !== null || revealed || !solved(b)) return
     const ms = elapsedRef.current
     setDone(ms)
     track('puzzle_clear', { game_id: 'cable', level, result: 'win', seconds: Math.round(ms / 1000) })
@@ -129,11 +131,14 @@ export default function CableGame() {
         <div className="grp"><div className="bs">
           <button className="tb" onClick={() => newBoard()}><span className="ic">＋</span>새 구성도<kbd>N</kbd></button>
           <button className="tb" disabled={!b.locked.some(Boolean)} onClick={unlockAll}><span className="ic">🔓</span>잠금 모두 해제</button>
+          <button className="tb" disabled={done !== null || revealed} onClick={() => setAskReveal(true)}><span className="ic">💡</span>정답 보기</button>
           <button className="tb" onClick={() => setHelp(true)}><span className="ic">?</span>조작법</button>
         </div><b>구성도</b></div>
         <div className="grp hide-sm"><div className="bs cb-legend"><span>클릭·E = 시계 90° · 우클릭·Q = 반시계</span><span>방향키·WASD = 칸 옮기기</span><span>Shift+클릭·Space = 잠그기</span></div><b>조작</b></div>
       </div>
-      {done !== null
+      {revealed
+        ? <div className="sp-bar cb-bar"><span>💡</span><b>정답 공개</b><span className="sub">이번 구성도는 기록에 들어가지 않아요 · [새 구성도]로 다시 시작</span><span className="tm">⏱ {fmtMs(elapsed)}</span></div>
+        : done !== null
         ? <div className="sp-bar done"><span>✔</span><b>모든 PC 연결 완료</b><span className="sub">{L.label} · 회전 {b.turns}번 · 잠시 뒤 새 구성도</span><span className="tm">⏱ {fmtMs(done)}</span></div>
         : <div className="sp-bar cb-bar"><span>🔌</span><b>연결 중</b><span className="sub">서버에서 모든 PC까지 케이블을 이으세요 · 연결된 PC {pcOn} / {pcTotal}</span><span className="tm">⏱ {fmtMs(elapsed)}</span></div>}
 
@@ -148,6 +153,36 @@ export default function CableGame() {
             <h1>{title}</h1>
             <p className="lead">IT운영팀 · 케이블 재배선 계획 (안)</p>
             <div className="rule" />
+            {revealed ? (() => {
+              const mine = game.mine ?? b.sol
+              const wrong = mine.map((m, i) => m !== b.sol[i])
+              const nWrong = wrong.filter(Boolean).length
+              const ccs = Math.min(cs, 44)
+              const panel = (cells: number[], col: string) => {
+                const vb = { ...b, cells }
+                const von = connected(vb)
+                return (
+                  <svg className="cb-board" width={b.w * ccs} height={b.h * ccs}>
+                    {cells.map((m, i) => (
+                      <g key={i}>
+                        <Tile m={m} x={(i % b.w) * ccs} y={Math.floor(i / b.w) * ccs} cs={ccs} lit={von[i]} server={i === b.server} pc={isPc(b, i)} locked={false} spin="" />
+                        {wrong[i] && <rect x={(i % b.w) * ccs + 2} y={Math.floor(i / b.w) * ccs + 2} width={ccs - 4} height={ccs - 4} rx={4} fill={col + '22'} stroke={col} strokeWidth={2.5} pointerEvents="none" />}
+                      </g>
+                    ))}
+                  </svg>
+                )
+              }
+              return (
+                <>
+                  <div className="cb-rvbar"><b>💡 정답 공개</b><span>이번 구성도는 기록에 안 들어가요</span><em className="ok">맞은 칸 {wrong.length - nWrong}</em><em className="bad">방향 틀린 칸 {nWrong}</em></div>
+                  <div className="cb-rvtwo">
+                    <div><div className="cap">내 답안</div>{panel(mine, '#d93025')}</div>
+                    <div><div className="cap">정답</div>{panel(b.sol, '#e8710a')}</div>
+                  </div>
+                  <div className="cb-rvleg"><span><i style={{ borderColor: '#d93025' }} />내 답안에서 방향이 틀린 칸</span><span><i style={{ borderColor: '#e8710a' }} />정답에서 같은 칸 = 이렇게 돌려야 해요</span></div>
+                </>
+              )
+            })() : (
             <svg className="cb-board" width={b.w * cs} height={b.h * cs} onContextMenu={(e) => e.preventDefault()}>
               {b.cells.map((m, i) => {
                 const x = (i % b.w) * cs, y = Math.floor(i / b.w) * cs
@@ -162,6 +197,7 @@ export default function CableGame() {
               })}
               {keys.show && <rect pointerEvents="none" x={(keys.cursor % b.w) * cs + 2} y={Math.floor(keys.cursor / b.w) * cs + 2} width={cs - 4} height={cs - 4} rx={4} fill="none" stroke="#f0a500" strokeWidth={3} />}
             </svg>
+            )}
             <div className="ft"><span>○○주식회사 · IT운영팀</span><span>{slideNo}</span></div>
             {done !== null && <div className="sp-toast cb-toast">✔ 연결 완료 {fmtMs(done)}</div>}
           </div>
@@ -174,6 +210,22 @@ export default function CableGame() {
       <div className="sp-status"><span>페이지 {slideNo}</span><span>한국어</span><span className="sp-sp" />
         <span>{L.label} 완료 {saved.solved[level] ?? 0} · 최고 {best !== undefined ? fmtMs(best) : '-'}</span>
         <span className="hide-sm">방향키·WASD 이동 · Q·E 회전 · Space 잠그기 · 클릭 회전 · N 새 구성도</span></div>
+      {askReveal && (
+        <div className="sp-dlg-wrap" onPointerDown={() => setAskReveal(false)}>
+          <div className="sp-dlg" onPointerDown={(e) => e.stopPropagation()}>
+            <div className="hd">정답 보기<button onClick={() => setAskReveal(false)}>✕</button></div>
+            <p className="rv-p"><b>정답을 볼까요?</b><br />정답을 보면 이번 구성도는 완료·최고 기록에 들어가지 않아요. [새 구성도]로 다시 시작할 수 있어요.</p>
+            <div className="rv-btns">
+              <button onClick={() => setAskReveal(false)}>계속 풀기</button>
+              <button className="ok" onClick={() => {
+                setSaved((s) => { const g = s.games[s.level]; return g ? { ...s, games: { ...s.games, [s.level]: { ...g, revealed: true, mine: [...g.b.cells], elapsed: elapsedRef.current, b: { ...g.b, cells: g.b.sol, locked: g.b.locked.map(() => false) } } } } : s })
+                setAskReveal(false)
+                track('puzzle_reveal', { game_id: 'cable', level })
+              }}>정답 보기</button>
+            </div>
+          </div>
+        </div>
+      )}
       {help && (
         <div className="sp-dlg-wrap" onPointerDown={() => setHelp(false)}>
           <div className="sp-dlg" onPointerDown={(e) => e.stopPropagation()}>

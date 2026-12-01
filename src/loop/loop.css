@@ -1,0 +1,54 @@
+/* 테두리 잇기 (lp- 접두사) */
+.lp-sheet { padding: 12px 20px 30px; background: repeating-linear-gradient(#fff 0 21px, #eee 21px 22px); min-height: 100%; }
+.lp-t1 { font-weight: 700; font-size: 14px; }
+.lp-sub { color: #666; font-size: 12px; margin-bottom: 10px; }
+.lp-wrap { display: inline-block; position: relative; }
+.lp-board { display: block; border: 1px solid #cfd6de; touch-action: none; user-select: none; cursor: pointer; }
+.lp-board.ro { cursor: default; }
+.lp-board.done { border-color: #2f9e44; box-shadow: 0 0 0 2px #2f9e44; }
+.lp-board text { font-family: 'Segoe UI', Arial, sans-serif; pointer-events: none; }
+.lp-making { width: 320px; height: 240px; display: grid; place-items: center; background: #fff; border: 1px dashed #bbb; color: #666; }
+.lp-side { width: 250px; flex: none; border-left: 1px solid #d4d4d4; background: #fafafa; font-size: 12.5px; }
+.lp-side .lp-kpi { padding: 10px 12px; border-bottom: 1px solid #e3e3e3; }
+.lp-side .lp-kpi small { display: block; color: #666; }
+.lp-side .lp-kpi b { font-size: 24px; color: #217346; font-variant-numeric: tabular-nums; }
+.lp-side ul { margin: 10px 12px; padding-left: 16px; line-height: 1.8; }
+@media (max-width: 900px) { .lp-side { display: none; } }
+
+/* 대결 */
+.lp-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 7px 12px; background: #eef6f1; border-bottom: 1px solid #cfe3d6; font-size: 13px; position: sticky; left: 0; top: 0; z-index: 3; }
+.lp-bar b { color: #1e6b3f; }
+.lp-bar span { color: #555; }
+.lp-bar em { margin-left: auto; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lp-bar.ok { background: #e3f4e8; }
+.lp-bar.skip { background: #fff6d6; border-color: #f0d77a; }
+.lp-bar.skip b { color: #8a6a00; }
+.lp-bar button { background: #fff; border: 1px solid #bbb; border-radius: 2px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+.lp-bar button.ok { background: #217346; border-color: #217346; color: #fff; }
+.lp-hide { visibility: hidden; }
+.lp-count { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: 64px; font-weight: 800; color: #217346; background: rgba(255, 255, 255, .92); border: 2px solid #217346; padding: 4px 30px; border-radius: 8px; }
+.lp-count.small { font-size: 16px; padding: 8px 16px; }
+.lp-rank { border-collapse: collapse; margin-top: 12px; font-size: 13px; min-width: 320px; background: #fff; }
+.lp-rank td, .lp-rank th { border: 1px solid #d4d4d4; padding: 5px 10px; text-align: center; }
+.lp-rank th { background: #f3f3f3; font-weight: 600; }
+.lp-rank .l { text-align: left; }
+.lp-rank .t { text-align: right; font-variant-numeric: tabular-nums; }
+.lp-rank tr.me td { background: #e6f2ea; }
+.lp-rank tr.w td { font-weight: 700; }
+.lp-res h2 { margin: 0 0 4px; font-size: 20px; color: #1e6b3f; }
+.lp-btns { display: flex; gap: 8px; margin-top: 16px; }
+.lp-btns button { background: #fff; border: 1px solid #bbb; border-radius: 2px; padding: 6px 16px; cursor: pointer; }
+.lp-btns button.ok { background: #217346; border-color: #217346; color: #fff; font-weight: 700; }
+
+/* 정답 보기 = 내 답안·정답 나란히 */
+.lp-rvbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff6d6; border: 1px solid #f0d77a; padding: 6px 12px; font-size: 12.5px; margin-bottom: 10px; }
+.lp-rvbar b { color: #8a6a00; }
+.lp-rvbar em { font-style: normal; font-weight: 700; font-size: 12px; border-radius: 12px; padding: 1px 10px; }
+.lp-rvbar .ok { background: #e3f4e8; color: #1e6b3f; }
+.lp-rvbar .bad { background: #fde4e1; color: #b3261e; }
+.lp-rvbar .miss { background: #fdeedc; color: #b45309; }
+.lp-rvtwo { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start; }
+.lp-rvtwo .cap { font-weight: 700; margin-bottom: 4px; font-size: 13px; }
+.lp-rvtwo .cap small { font-weight: 400; color: #666; margin-left: 6px; }
+.lp-rvleg { margin-top: 8px; font-size: 12px; color: #555; display: flex; gap: 14px; flex-wrap: wrap; }
+.lp-rvleg i { display: inline-block; width: 18px; height: 5px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }

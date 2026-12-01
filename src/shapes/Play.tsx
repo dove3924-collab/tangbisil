@@ -57,7 +57,7 @@ export function filledOf(puz: Puzzle): (number | null)[] {
 }
 
 /** 작은 판. filled 를 주면 색 대신 채운 칸 모양만 (남의 진행) */
-export function MiniBoard({ puz, cs = 9, filled }: { puz: { h: number; w: number; mask: boolean[]; pieces?: Puzzle['pieces']; color?: number[] }; cs?: number; filled?: number[] }) {
+export function MiniBoard({ puz, cs = 9, filled, wrong, wrongColor = '#d93025' }: { puz: { h: number; w: number; mask: boolean[]; pieces?: Puzzle['pieces']; color?: number[] }; cs?: number; filled?: number[]; /** 테두리로 표시할 칸 (정답 비교) */ wrong?: Set<number>; wrongColor?: string }) {
   const g = filled ? null : filledOf(puz as Puzzle)
   const on = new Set(filled ?? [])
   return (
@@ -66,6 +66,7 @@ export function MiniBoard({ puz, cs = 9, filled }: { puz: { h: number; w: number
         <i key={i} style={{
           left: (i % puz.w) * cs, top: Math.floor(i / puz.w) * cs, width: cs, height: cs,
           background: filled ? (on.has(i) ? '#8fa0c0' : '#e8ecf3') : g![i] !== null ? COLORS[(puz as Puzzle).color[g![i]!] ?? 0] : '#e8ecf3',
+          ...(wrong?.has(i) ? { boxShadow: `inset 0 0 0 3px ${wrongColor}`, zIndex: 1 } : {}),
         }} />
       ))}
     </div>

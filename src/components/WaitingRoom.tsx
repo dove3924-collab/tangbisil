@@ -9,8 +9,9 @@ import { track } from '../lib/analytics'
 import { battlePuzzles } from '../shapes/logic'
 import { battleBoards } from '../cable/logic'
 import { battleBoards as linkBoards } from '../link/logic'
+import { battleBoardsAsync as loopBoards } from '../loop/gen'
 
-const MIN_PLAYERS: Record<string, number> = { liar: 3, bingo: 2, bell: 2, shapevs: 2, alkkagi: 2, cablevs: 2, linkvs: 2 }
+const MIN_PLAYERS: Record<string, number> = { liar: 3, bingo: 2, bell: 2, shapevs: 2, alkkagi: 2, cablevs: 2, linkvs: 2, loopvs: 2 }
 
 type Panel = 'people' | 'chat' | null
 
@@ -205,11 +206,23 @@ export default function WaitingRoom({ room, refresh }: { room: RoomFull; refresh
                   <section className="box">
                     <div className="box-label">대결 설정{isHost ? ' (방장만 변경)' : ''}</div>
                     <SettingSelect label="난이도" disabled={!isHost} value={room.settings.lkLevel ?? 'normal'}
-                      options={[['easy', '초급 (5×5)'], ['normal', '중급 (7×7)'], ['hard', '고급 (9×9)']]}
+                      options={[['easy', '초급 (6×6)'], ['normal', '중급 (8×8, 다리 1)'], ['hard', '고급 (10×10, 다리 2)']]}
                       onChange={(v) => setSetting({ lkLevel: v as 'easy' | 'normal' | 'hard' })} />
                     <SettingSelect label="승리 조건" disabled={!isHost} value={String(room.settings.lkTarget ?? 3)}
                       options={[['1', '1점 (단판)'], ['2', '2점 먼저'], ['3', '3점 먼저'], ['4', '4점 먼저'], ['5', '5점 먼저']]} onChange={(v) => setSetting({ lkTarget: Number(v) })} />
-                    <p className="dim" style={{ margin: 0 }}>2~4명 · 같은 판을 먼저 빈칸 없이 다 채우면 1점 · 못 풀겠으면 [넘기기] 제안 → 모두 동의하면 정답 공개 후 다음 판 · 드래그로 잇기 · 대화 Enter</p>
+                    <p className="dim" style={{ margin: 0 }}>2~4명 · 같은 판을 먼저 다 이으면 1점 · ■ 막힌 칸 · ╋ 다리 칸에서만 교차 · 못 풀겠으면 [넘기기] 제안 → 모두 동의하면 정답 공개 후 다음 판 · 드래그로 잇기 · 대화 Enter</p>
+                  </section>
+                )}
+
+                {room.game === 'loopvs' && (
+                  <section className="box">
+                    <div className="box-label">대결 설정{isHost ? ' (방장만 변경)' : ''}</div>
+                    <SettingSelect label="난이도" disabled={!isHost} value={room.settings.lpLevel ?? 'normal'}
+                      options={[['easy', '초급 (5×5)'], ['normal', '중급 (7×7)'], ['hard', '고급 (10×10)']]}
+                      onChange={(v) => setSetting({ lpLevel: v as 'easy' | 'normal' | 'hard' })} />
+                    <SettingSelect label="승리 조건" disabled={!isHost} value={String(room.settings.lpTarget ?? 3)}
+                      options={[['1', '1점 (단판)'], ['2', '2점 먼저'], ['3', '3점 먼저'], ['4', '4점 먼저'], ['5', '5점 먼저']]} onChange={(v) => setSetting({ lpTarget: Number(v) })} />
+                    <p className="dim" style={{ margin: 0 }}>2~4명 · 같은 판을 먼저 고리로 완성하면 1점 · 못 풀겠으면 [넘기기] 제안 → 모두 동의하면 정답 공개 후 다음 판 · 클릭 선 · 우클릭 × · 대화 Enter · 고급은 시작할 때 판 만드는 데 몇 초 걸려요</p>
                   </section>
                 )}
 
@@ -274,7 +287,7 @@ export default function WaitingRoom({ room, refresh }: { room: RoomFull; refresh
                 {isHost && canStart ? '모두 모였으면 시작하세요.' : ''}
               </p>
               <button className="btn-start" disabled={!isHost || !canStart}
-                onClick={() => { track('game_start', { game_id: room.game, players: room.players.length }); run(() => (room.game === 'bingo' ? api.bingoStart(room.code) : room.game === 'bell' ? api.bellStart(room.code) : room.game === 'shapevs' ? api.shvStart(room.code, battlePuzzles(room.settings.shLevel ?? 'normal')) : room.game === 'alkkagi' ? api.alkStart(room.code) : room.game === 'cablevs' ? api.cbvStart(room.code, battleBoards(room.settings.cbLevel ?? 'normal')) : room.game === 'linkvs' ? api.lkvStart(room.code, linkBoards(room.settings.lkLevel ?? 'normal')) : api.liarStart(room.code))) }}>
+                onClick={() => { track('game_start', { game_id: room.game, players: room.players.length }); run(() => (room.game === 'bingo' ? api.bingoStart(room.code) : room.game === 'bell' ? api.bellStart(room.code) : room.game === 'shapevs' ? api.shvStart(room.code, battlePuzzles(room.settings.shLevel ?? 'normal')) : room.game === 'alkkagi' ? api.alkStart(room.code) : room.game === 'cablevs' ? api.cbvStart(room.code, battleBoards(room.settings.cbLevel ?? 'normal')) : room.game === 'linkvs' ? api.lkvStart(room.code, linkBoards(room.settings.lkLevel ?? 'normal')) : room.game === 'loopvs' ? loopBoards(room.settings.lpLevel ?? 'normal').then((b) => api.lpvStart(room.code, b)) : api.liarStart(room.code))) }}>
                 게임 시작
               </button>
             </div>

@@ -5,6 +5,7 @@ import type { BellState } from './bell'
 import type { ShvState } from './shapevs'
 import type { CbvState } from '../cable/vs'
 import type { LkvState } from '../link/vs'
+import type { LpvState } from '../loop/vs'
 import type { AlkState } from '../alkkagi/types'
 
 export interface Player {
@@ -32,6 +33,8 @@ export interface RoomSettings {
   cbTarget?: number
   lkLevel?: 'easy' | 'normal' | 'hard'
   lkTarget?: number
+  lpLevel?: 'easy' | 'normal' | 'hard'
+  lpTarget?: number
   shSec?: number
 }
 
@@ -191,6 +194,14 @@ export const api = {
   lkvSkip: (code: string, round: number, vote: boolean) => rpc<void>('lkv_skip', { p_code: code, p_round: round, p_vote: vote }),
   lkvChat: (code: string, text: string) => rpc<void>('lkv_chat', { p_code: code, p_text: text }),
   lkvToWaiting: (code: string) => rpc<void>('lkv_to_waiting', { p_code: code }),
+  lpvStart: (code: string, b: { puzzles: unknown[]; answers: number[][] }) => rpc<void>('lpv_start', { p_code: code, p_puzzles: b.puzzles, p_answers: b.answers }),
+  lpvState: (code: string) => rpc<LpvState | null>('lpv_state', { p_code: code }),
+  lpvProgress: (code: string, round: number, ok: number, pct: number) => rpc<void>('lpv_progress', { p_code: code, p_round: round, p_linked: ok, p_pct: pct }),
+  lpvDone: (code: string, round: number, edges: number[]) => rpc<{ ok: boolean; late?: boolean; ms?: number }>('lpv_done', { p_code: code, p_round: round, p_edges: edges }),
+  lpvTick: (code: string) => rpc<void>('lpv_tick', { p_code: code }),
+  lpvSkip: (code: string, round: number, vote: boolean) => rpc<void>('lpv_skip', { p_code: code, p_round: round, p_vote: vote }),
+  lpvChat: (code: string, text: string) => rpc<void>('lpv_chat', { p_code: code, p_text: text }),
+  lpvToWaiting: (code: string) => rpc<void>('lpv_to_waiting', { p_code: code }),
   alkStart: (code: string) => rpc<void>('alk_start', { p_code: code }),
   alkState: (code: string) => rpc<AlkState | null>('alk_state', { p_code: code }),
   alkPlace: (code: string, round: number, pos: [number, number][], done: boolean) => rpc<void>('alk_place', { p_code: code, p_round: round, p_pos: pos, p_done: done }),
