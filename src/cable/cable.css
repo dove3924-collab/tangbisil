@@ -34,3 +34,14 @@
 
 .cb .sv-kpi { background: #1f3a6b; }
 .cb .sv-last svg { flex: none; }
+
+/* 정답 보기 = 내 답안·정답 나란히 */
+.cb-rvbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff6d6; border: 1px solid #f0d77a; padding: 6px 12px; font-size: 12.5px; margin-bottom: 10px; }
+.cb-rvbar b { color: #8a6a00; }
+.cb-rvbar em { font-style: normal; font-weight: 700; font-size: 12px; border-radius: 12px; padding: 1px 10px; }
+.cb-rvbar .ok { background: #e3f4e8; color: #1e6b3f; }
+.cb-rvbar .bad { background: #fde4e1; color: #b3261e; }
+.cb-rvtwo { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
+.cb-rvtwo .cap { font-weight: 700; margin-bottom: 4px; font-size: 13px; }
+.cb-rvleg { margin-top: 8px; font-size: 12px; color: #555; display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.cb-rvleg i { display: inline-block; width: 12px; height: 12px; border: 3px solid; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }

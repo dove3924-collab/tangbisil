@@ -57,3 +57,8 @@
 - 월루에서 만든 그대로 옮김 (`src/link/`, `src/hooks/useLinkVs.ts`, DB `0014_link_battle.sql`). 자세한 내용은 월루 기록 참고
 - 탕비실은 나가기가 `/games` 로 감 (ExcelFrame `onExit`, LinkVsGame)
 - **탕비실 Supabase에도 0014 SQL 실행 필요**
+
+## 링크업 · 테두리 잇기 · 정답 보기 (2026-12-01, 월루와 같이)
+- 월루 PR #50~#52 내용을 그대로 옮김: 셀 링크 → 링크업(막힌 칸·다리 칸·빈칸 OK·꼬인 판), 새 퍼즐·파티 「테두리 잇기」(`src/loop/`, `/loop`, `loopvs`), 퍼즐 4종 💡 정답 보기, 정답 보기 = 내 답안·정답 나란히 비교
+- 탕비실은 대결 나가기가 `/games` 로 감 (LoopVsGame)
+- **탕비실 Supabase에 0015, 0016 SQL 실행 필요**

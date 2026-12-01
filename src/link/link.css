@@ -1,4 +1,4 @@
-/* 셀 링크 (lk- 접두사) */
+/* 링크업 (lk- 접두사) */
 .lk-grid td.lk-board-td { padding: 0; vertical-align: top; border: 0; }
 .lk-grid .lk-sub { color: #666; font-size: 12px; }
 .lk-board { display: block; outline: 2px solid #217346; background: #fff; touch-action: none; user-select: none; cursor: pointer; }

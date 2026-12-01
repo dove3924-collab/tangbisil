@@ -69,19 +69,19 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
   const play = useLinkPlay({ p, paths, setPaths, cs, enabled: !locked && !!p, resetKey: roundKey ?? '' })
   const st = p ? stats(p, play.full) : null
 
-  // 진행 보내기 (연결한 쌍 수 · 칸 채움 %)
+  // 진행 보내기 (연결한 쌍 수)
   const sentRef = useRef('')
   useEffect(() => {
     if (!state || !st || !playing) return
     const pct = st.pct
-    const sig = `${roundKey}|${st.linked}|${pct}`
+    const sig = `${roundKey}|${st.linked}`
     if (sig === sentRef.current) return
     const t = window.setTimeout(async () => {
       sentRef.current = sig
       try { await api.lkvProgress(room.code, state.round, st.linked, pct); poke() } catch { /* 다음에 */ }
     }, 300)
     return () => window.clearTimeout(t)
-  }, [st?.linked, st?.filled, playing, roundKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [st?.linked, playing, roundKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // 다 채우면 서버에 완료 (서버가 경로를 다시 검사)
   const doneRef = useRef('')
@@ -135,7 +135,7 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
 
   const bar = (() => {
     if (reveal) {
-      const msg = last!.winner ? `${name(last!.winner)} 님 링크 완료! +1점` : last!.reason === 'skip' ? '넘기기 · 정답 공개 (점수 없음)' : '무승부'
+      const msg = last!.winner ? `${name(last!.winner)} 님 링크업 완료! +1점` : last!.reason === 'skip' ? '넘기기 · 정답 공개 (점수 없음)' : '무승부'
       return <div className={'lk-bar' + (last!.winner === me ? ' ok' : '')}><b>{msg}</b><span>{secLeft(revealLeft)}초 뒤 {nextLabel}</span>{last!.ms !== null && <em>{fmtMs(last!.ms)}</em>}</div>
     }
     if (state.phase === 'result') return <div className="lk-bar ok"><b>대결 종료</b><span>{state.winner ? `${name(state.winner)} 님 1위` : '승자 없음'} · {state.result?.rounds ?? state.round}라운드</span></div>
@@ -148,7 +148,7 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
         {mine ? <><span>다른 사람 기다리는 중…</span><button onClick={() => skip(false)}>취소</button></>
           : <><button className="ok" onClick={() => skip(true)}>동의</button><button onClick={() => skip(false)}>계속 할래요</button></>}</div>
     }
-    return <div className="lk-bar"><b>{state.round}라운드</b><span>같은 판을 먼저 빈칸 없이 채우면 1점 · 연결 {st?.linked ?? 0}/{pairs} · 못 풀겠으면 [넘기기]</span>
+    return <div className="lk-bar"><b>{state.round}라운드</b><span>같은 판을 먼저 다 이으면 1점 · 연결 {st?.linked ?? 0}/{pairs} · 못 풀겠으면 [넘기기]</span>
       <em>⏱ {fmtMs(serverNow - new Date(state.startedAt).getTime())}</em></div>
   })()
 
@@ -164,7 +164,7 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
             {[...last!.ranks].sort((x, y) => (y.id === last!.winner ? 1 : 0) - (x.id === last!.winner ? 1 : 0) || y.pct - x.pct).map((r, k) => (
               <tr key={r.id} className={r.id === me ? 'me' : ''}>
                 <td>{k + 1}</td><td>{name(r.id)}{r.id === me ? ' (나)' : ''}</td>
-                <td className="t">{r.id === last!.winner ? `${fmtMs(last!.ms ?? 0)} · +1점` : `연결 ${Math.min(r.placed, pairs)}/${pairs} · ${r.pct}%`}</td>
+                <td className="t">{r.id === last!.winner ? `${fmtMs(last!.ms ?? 0)} · +1점` : `연결 ${Math.min(r.placed, pairs)}/${pairs}`}</td>
               </tr>
             ))}
           </tbody></table>
@@ -174,7 +174,7 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
     if (state.phase === 'result') {
       return (
         <div className="lk-res">
-          <h2>{state.winner ? `${TEAMS[state.playerIds.indexOf(state.winner)] ?? ''}(${name(state.winner)}), 셀 링크 1위` : '셀 링크 대결 결과'}</h2>
+          <h2>{state.winner ? `${TEAMS[state.playerIds.indexOf(state.winner)] ?? ''}(${name(state.winner)}), 링크업 1위` : '링크업 대결 결과'}</h2>
           <p className="muted">{L.label} {L.n}×{L.n} · {state.result?.rounds ?? state.round}라운드 · {state.target}점 먼저</p>
           <table className="lk-rank big">
             <thead><tr><th>순위</th><th className="l">부서</th><th>점수</th><th>최고 기록</th><th>평균 완료</th><th>누적 우승</th></tr></thead>
@@ -198,7 +198,7 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
     if (!p) return null
     return (
       <div className="lk-play">
-        <LinkSheet n={p.n} cs={cs} focus={focus} title={`셀 링크 대결 · ${state.round}라운드 (${p.n}×${p.n} · ${pairs}쌍)`} sub="같은 판을 모두 동시에! 먼저 빈칸 없이 다 채우면 1점이에요.">
+        <LinkSheet n={p.n} cs={cs} focus={focus} title={`링크업 대결 · ${state.round}라운드 (${p.n}×${p.n} · ${pairs}쌍)`} sub="같은 판을 모두 동시에! 먼저 모든 쌍을 이으면 1점이에요. 다리 칸에서만 교차, 막힌 칸은 못 지나가요.">
           <div className={startIn > 0 ? 'lk-hide' : ''}>
             <LinkSvg p={p} paths={play.full} cs={cs} active={play.active} cursor={play.cursor} svgRef={play.svgRef} handlers={locked ? undefined : play.handlers} />
           </div>
@@ -238,7 +238,7 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
               return (
                 <div key={id} className={(id === me ? 'me' : '') + (active.has(id) ? '' : ' gone')}>
                   <div className="nm"><i style={{ background: color(id) }} /><span>{TEAMS[i]} {name(id)}{id === me ? ' (나)' : ''}</span><b>{state.points[id] ?? 0}점</b></div>
-                  {state.phase === 'play' && !reveal && <div className="row"><div className="pg"><i style={{ width: `${pct}%` }} /></div><small>{!active.has(id) ? '나감' : `${Math.min(pr?.placed ?? 0, pairs)}/${pairs} · ${pct}%`}</small></div>}
+                  {state.phase === 'play' && !reveal && <div className="row"><div className="pg"><i style={{ width: `${pct}%` }} /></div><small>{!active.has(id) ? '나감' : `연결 ${Math.min(pr?.placed ?? 0, pairs)}/${pairs}`}</small></div>}
                 </div>
               )
             })}
@@ -246,10 +246,10 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
           <Chat state={state} me={me} name={name} onSend={(t) => { void api.lkvChat(room.code, t).then(() => { void refresh(); poke() }).catch(() => flash('보내지 못했어요')) }} />
         </div>
       }
-      tabs={<><button className="on">셀 링크</button><span className="plus">+</span></>}
+      tabs={<><button className="on">링크업</button><span className="plus">+</span></>}
       status={<>
         <span>{state.phase === 'result' ? '대결 종료' : `${state.round}라운드`}</span>
-        {st && state.phase === 'play' && !reveal && <><span>연결 <b>{st.linked}</b> / {st.pairs}</span><span>칸 채움 <b>{st.pct}%</b></span></>}
+        {st && state.phase === 'play' && !reveal && <span>연결 <b>{st.linked}</b> / {st.pairs}</span>}
         <span className="sp" /><span className="hide-sm">공동 편집 {state.playerIds.filter((id) => active.has(id)).length}명</span>
       </>}
       overlay={<>
@@ -258,7 +258,8 @@ export default function LinkVsGame({ room }: { room: RoomFull }) {
             <div className="wb-dlg lk-help" onPointerDown={(e) => e.stopPropagation()}>
               <div className="wd-head">조작법<button className="wd-x" onClick={() => setHelp(false)}>✕</button></div>
               <table><tbody>
-                <tr><th>목표</th><td>모두 같은 판을 받아요. 같은 글자끼리 선으로 잇고, 빈칸 없이 먼저 다 채우면 1점.</td></tr>
+                <tr><th>목표</th><td>모두 같은 판을 받아요. 같은 글자끼리 선으로 먼저 다 이으면 1점. 빈칸은 남아도 돼요.</td></tr>
+                <tr><th>특수 칸</th><td>■ 막힌 칸은 못 지나가요 · ╋ 다리 칸에서는 가로 선 하나와 세로 선 하나가 교차할 수 있어요 (다리 위에선 곧게만)</td></tr>
                 <tr><th>긋기</th><td>글자에서 드래그 · 선 중간을 누르면 거기서부터 다시 · 다른 선을 지나가면 그 선이 잘려요</td></tr>
                 <tr><th>키보드</th><td>방향키 이동 · <kbd>Space</kbd> 긋기 시작/끝 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 되돌리기</td></tr>
                 <tr><th>넘기기</th><td>못 풀겠으면 [넘기기 제안] → 모두 동의하면 정답을 보여주고 점수 없이 다음 판</td></tr>

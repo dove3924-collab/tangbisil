@@ -4,7 +4,7 @@ import { api } from '../lib/api'
 import type { LkvState } from '../link/vs'
 import { supabase } from '../lib/supabase'
 
-/** 셀 링크 대결 상태: 실시간 구독 + 서버 시간 + 마감·혼자 남음 처리 */
+/** 링크업 대결 상태: 실시간 구독 + 서버 시간 + 마감·혼자 남음 처리 */
 export function useLinkVs(code: string, activeCount: number) {
   const [state, setState] = useState<LkvState | null>(null)
   const [error, setError] = useState('')

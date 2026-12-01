@@ -156,3 +156,19 @@
 .sp-bar.skip button { border: 1px solid #c8a060; background: #fff; padding: 2px 12px; border-radius: 2px; font-size: 12px; color: #6a4200; }
 .sp-bar.skip button.ok { background: #c43e1c; border-color: #c43e1c; color: #fff; font-weight: 700; }
 .sp-bar.skip .wait { font-size: 12px; opacity: .8; }
+/* 정답 보기 확인 창 (PPT·Visio 화면 공통) */
+.sp-dlg .rv-p { margin: 14px 16px 6px; font-size: 13px; line-height: 1.6; color: #444; }
+.sp-dlg .rv-p b { color: #222; }
+.sp-dlg .rv-btns { display: flex; justify-content: flex-end; gap: 6px; padding: 10px 14px 14px; }
+.sp-dlg .rv-btns button { border: 1px solid #aaa; background: #f5f5f5; padding: 4px 14px; border-radius: 2px; cursor: pointer; }
+.sp-dlg .rv-btns button.ok { background: #c43e1c; border-color: #c43e1c; color: #fff; font-weight: 700; }
+/* 도형 배치 정답 보기 = 내 답안·정답 나란히 */
+.sh-rvbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #fff6d6; border: 1px solid #f0d77a; padding: 6px 12px; font-size: 12.5px; margin-bottom: 12px; }
+.sh-rvbar b { color: #8a6a00; }
+.sh-rvbar em { font-style: normal; font-weight: 700; font-size: 12px; border-radius: 12px; padding: 1px 10px; }
+.sh-rvbar .ok { background: #e3f4e8; color: #1e6b3f; }
+.sh-rvbar .bad { background: #fde4e1; color: #b3261e; }
+.sh-rvcmp { display: flex; gap: 36px; flex-wrap: wrap; align-items: flex-start; }
+.sh-rvcmp .cap { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.sh-rvleg { margin-top: 10px; font-size: 12px; color: #555; display: flex; gap: 14px; flex-wrap: wrap; }
+.sh-rvleg i { display: inline-block; width: 12px; height: 12px; border: 3px solid; border-radius: 3px; vertical-align: -2px; margin-right: 4px; }

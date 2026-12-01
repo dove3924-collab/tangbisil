@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
-import { COLORS, LETTERS, complete, dragTo, startAt, stepTo, owner, type Paths, type Puzzle } from './logic'
+import { COLORS, LETTERS, complete, dragTo, isBlock, isBridge, startAt, stepTo, owner, type Paths, type Puzzle } from './logic'
 
 /** 판 그림 (혼자 하기·대결·정답 공개가 같이 씀) */
 export function LinkSvg({ p, paths, cs, active = null, cursor = null, done, svgRef, handlers }: {
@@ -13,14 +13,37 @@ export function LinkSvg({ p, paths, cs, active = null, cursor = null, done, svgR
   return (
     <svg ref={svgRef} className={'lk-board' + (done ? ' done' : '') + (handlers ? '' : ' ro')} width={n * cs} height={n * cs} onContextMenu={(e) => e.preventDefault()} {...handlers}>
       {Array.from({ length: n * n }, (_, i) => {
+        const x = (i % n) * cs, y = Math.floor(i / n) * cs
+        if (isBlock(p, i)) return (
+          <g key={i}><rect x={x} y={y} width={cs} height={cs} fill="#5b6270" stroke="#d9dde3" />
+            <path d={`M${x + 7},${y + 7}L${x + cs - 7},${y + cs - 7}M${x + cs - 7},${y + 7}L${x + 7},${y + cs - 7}`} stroke="#7d8594" strokeWidth={2} /></g>
+        )
+        if (isBridge(p, i)) return (
+          <g key={i}><rect x={x} y={y} width={cs} height={cs} fill="#fff" stroke="#d9dde3" />
+            <rect x={x + 3} y={y + 3} width={cs - 6} height={cs - 6} rx={6} fill="#fff6d6" stroke="#d9a400" strokeWidth={2} strokeDasharray="4 3" />
+            {owner(full, i) < 0 && <text x={x + c2} y={y + c2 + cs * 0.17} textAnchor="middle" fontSize={cs * 0.5} fontWeight={700} fill="#c48f00">╋</text>}</g>
+        )
         const o = owner(full, i)
-        return <rect key={i} x={(i % n) * cs} y={Math.floor(i / n) * cs} width={cs} height={cs}
+        return <rect key={i} x={x} y={y} width={cs} height={cs}
           fill={o >= 0 ? COLORS[o] + (complete(p, full, o) ? '2e' : '1a') : '#fff'} stroke="#d9dde3" />
       })}
       {full.map((ps, c) => ps.length > 1 && (
         <polyline key={c} points={ps.map((i) => `${(i % n) * cs + c2},${Math.floor(i / n) * cs + c2}`).join(' ')}
           fill="none" stroke={COLORS[c]} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" opacity={active === c ? 0.85 : 1} />
       ))}
+      {/* 다리: 세로로 지나가는 선을 위에 다시 그려서 고가도로처럼 */}
+      {(p.bridges ?? []).map((b) => full.map((ps, c) => {
+        const k = ps.indexOf(b)
+        if (k <= 0 || Math.abs(ps[k] - ps[k - 1]) === 1) return null
+        const bx = (b % n) * cs + c2, by = Math.floor(b / n) * cs + c2
+        const y2 = k < ps.length - 1 ? by + cs / 2 : by
+        return (
+          <g key={`br-${b}-${c}`} pointerEvents="none">
+            <line x1={bx} y1={by - cs / 2} x2={bx} y2={y2} stroke="#fff" strokeWidth={sw + 6} />
+            <line x1={bx} y1={by - cs / 2 - 1} x2={bx} y2={y2 + 1} stroke={COLORS[c]} strokeWidth={sw} />
+          </g>
+        )
+      }))}
       {p.ends.map(([a, b], c) => [a, b].map((i) => (
         <g key={`${c}-${i}`} transform={`translate(${(i % n) * cs + c2},${Math.floor(i / n) * cs + c2})`}>
           <circle r={cs * 0.36} fill={COLORS[c]} stroke="#fff" strokeWidth={2} />
